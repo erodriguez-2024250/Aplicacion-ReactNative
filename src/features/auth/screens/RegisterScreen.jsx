@@ -13,11 +13,12 @@ import { useForm, Controller } from 'react-hook-form';
 import { COLORS, SPACING, FONT_SIZE } from '../../../shared/constants/theme';
 import Input from '../../../shared/components/common/Input';
 import Button from '../../../shared/components/common/Button';
+import { useAuth } from '../hooks/useAuth';
 
 import kinalSportsLogo from '../../../../assets/kinal_sport.png';
 
-const LoginScreen = ({ navigation }) => {
-
+const RegisterScreen = ({ navigation }) => {
+    const { handleRegister, loading } = useAuth();
     const { control, handleSubmit, formState: {errors} } = useForm({
         defaultValues: {
             name: "",
@@ -30,7 +31,19 @@ const LoginScreen = ({ navigation }) => {
     });
 
     const onSubmit = (data) => {
+        try {
+            await handleRegister(data);
 
+            Alert.alert(
+                "Registro exitoso",
+                "Tu cuenta ha sido creada. Por favor, inicia sesión.",
+                [{text: "OK", onPress: () => navigation.navigate("Login")}]
+            )
+        } catch (error) {
+            console.error(error);
+            const message = error.response?.data?.message || "Error al registrarse";
+            Alert.alert("Error", message);
+        }
     }
 
     return (

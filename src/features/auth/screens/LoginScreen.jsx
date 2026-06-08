@@ -13,11 +13,12 @@ import { useForm, Controller } from 'react-hook-form';
 import { COLORS, SPACING, FONT_SIZE } from '../../../shared/constants/theme';
 import Input from '../../../shared/components/common/Input';
 import Button from '../../../shared/components/common/Button';
+import { useAuth } from '../hooks/useAuth';
 
 import kinalSportsLogo from '../../../../assets/kinal_sport.png';
 
 const LoginScreen = ({ navigation }) => {
-
+    const { handleLogin, loading } = useAuth();
     const { control, handleSubmit, formState: {errors} } = useForm({
         defaultValues: {
             emailOrUsername: "",
@@ -26,8 +27,14 @@ const LoginScreen = ({ navigation }) => {
     });
 
     const onSubmit = (data) => {
-
-    }
+        try {
+            await handleLogin(data);
+        } catch (error) {
+            console.error(error);
+            const message = error.response?.data?.message || "Error al iniciar sesión";
+            Alert.alert("Error", message);
+        }
+    };
 
     return (
         <KeyboardAvoidingView
